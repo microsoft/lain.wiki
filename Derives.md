@@ -375,7 +375,8 @@ For bitfields, we would use the `bitfield` variable and push it once the corresp
 
 ## BinarySerialize Useful Attributes
 
-- `#[byteorder(big|little)]`: overrides the byte ordering for the given field. For example, if the parent data structure is serialized as little-endian, specifying `#[bytorder(big)]` on a field will serialize the child field as big-endian.
+- `#[byteorder(big|little)]` overrides the byte ordering for the given field. For example, if the parent data structure is serialized as little-endian, specifying `#[bytorder(big)]` on a field will serialize the child field as big-endian.
+- `#[serialized_size(N)]` can be applied to enums to specify their serialized size. This is useful if a variant is smaller than the specified serialized size. In such a scenario the delta bytes would be zeroed.
 
 # VariableSizeObject
 
