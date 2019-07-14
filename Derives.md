@@ -18,7 +18,10 @@ The `ToPrimitive*`s generate an implementation of `ToPrimitive` with a simple de
 
 Implements the `NewFuzzed` trait for the given struct or enum. For enums this will choose a random variant and initialize it (if it's a non-unit enum type).
 
-For structs, the initialization is somewhat more complicated. To avoid having to implement `Default` for all objects, a `MaybeUninit<T>` is created. Next, if the object *or any of its children* contains variable-size objects (this is where the [VariableSizeObject](#VariableSizeObject) derive/trait come in handy), we will initialize each field *in a random order*. This helps when a `max_size` constraint is provided to try getting better distribution of data. The following is an example of initialization for a single field:
+For structs, the initialization is somewhat more complicated. To avoid having to implement `Default` for all objects, a `MaybeUninit<T>` is created. Next, if the object *or any of its children* contains variable-size objects (this is where the [VariableSizeObject](#VariableSizeObject) derive/trait come in handy), we will initialize each field *in a random order*. This helps when a `max_size` constraint is provided to try getting better distribution of data.
+
+<details><summary>The following is an example of initialization for a single field</summary>
+<p>
 
 ```rust
 let constraints = if let Some(ref max_size) = max_size {
@@ -45,6 +48,7 @@ unsafe {
     std::ptr::write(field_ptr, value);
 }
 ```
+</p></details>
 
 In this block we set up the constraints (if applicable) for this individual field, get a newly fuzzed instance of it, and write it to the appropriate offset in the data structure.
 
@@ -64,7 +68,8 @@ This has a slight chance of ignoring the fixup procedure depending on the mutato
 - `#[bitfield(backing_type = "u8", bits = N)]`. Signals that the given field is a bitfield. When generating values, the bitfield bounds will be respected
 - `#[fuzzer()]` with the following possible arguments (not mutually exclusive): `#[fuzzer(ignore = true|false, min = N, max = M, ignore_chance = 99.9)]`. `ignore` will signal to the `Mutatable` and `NewFuzzed` macro to ignore the field. For the latter, `Default::default()` will be used for initialization instead. For min/max, the values are expected to be of the same type as the field. `ignore_chance` will take the given percent chance value to ignore the field. When the chance fails, the field will be randomly mutated.
 
-This macro will emit code similar to the following:
+<details><summary>This macro will emit code similar to the following</summary>
+<p>
 
 ```rust
 impl ::lain::traits::NewFuzzed for PacketData {
@@ -298,9 +303,14 @@ impl ::lain::traits::NewFuzzed for PacketData {
 }
 ```
 
+</p></details>
+
 # Mutatable
 
-This generates an implementation of `Mutatable` for the given struct/enum and performs in-place mutations of the the object's fields. The following is an example of code generated from this macro:
+This generates an implementation of `Mutatable` for the given struct/enum and performs in-place mutations of the the object's fields.
+
+<details><summary>The following is an example of code generated from this macro:</summary>
+<p>
 
 ```rust
 impl ::lain::traits::Mutatable for PacketData {
@@ -344,6 +354,7 @@ impl ::lain::traits::Mutatable for PacketData {
     }
 }
 ```
+</p></details>
 
 Note the consistent checks for `should_early_bail_mutation`. In some mutator modes it may be useful to only perform fuzzing of a single field. This allows us to perform bailing out early if we've mutated the desired field already.
 
