@@ -17,7 +17,7 @@ struct MyStruct {
 }
 ```
 
-And re-construct the object from an opaque byte blob sent from a C application. In this specific case there are two issues blocking you from doing an `std::mem::transmute::<MyStruct>(opaque_blob_ptr)`:
+And re-construct the object from an opaque byte blob sent from a C application. In this specific case there are two issues blocking you from doing an `std::mem::transmute::<[u8; N>, MyStruct>(opaque_blob_ptr)`:
 
 1. `UnsafeEnum` internally is a tagged union and contains metadata that wouldn't be present on the C side of things.
 2. The bitfields are represented as whole types and are not actually packed in memory for the Rust representation.
