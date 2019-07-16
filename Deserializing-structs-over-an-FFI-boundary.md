@@ -1,4 +1,4 @@
-Unfortunately, since the layout of objects used with Lain are not the same as your C structs would be, deserializing objects over an FFI boundary is not supported. In essence, you cannot take this:
+Unfortunately, since the layout of objects used with Lain are not the same as your C structs would be, deserializing objects over an FFI boundary is not supported when using non-primitive data types. In essence, you cannot take this:
 
 ```rust
 enum Foo {
@@ -21,6 +21,8 @@ And re-construct the object from an opaque byte blob sent from a C application. 
 
 1. `UnsafeEnum` internally is a tagged union and contains metadata that wouldn't be present on the C side of things.
 2. The bitfields are represented as whole types and are not actually packed in memory for the Rust representation.
+
+# Alternatives
 
 The recommended approach for handling reading back data from an application sending binary data would be to either write a custom binary deserializer or use [rust-bindgen](https://rust-lang.github.io/rust-bindgen/) to generate a separate set of `#[repr(C)]` objects used only for reading data.
 
