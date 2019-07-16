@@ -23,3 +23,23 @@ And re-construct the object from an opaque byte blob sent from a C application. 
 2. The bitfields are represented as whole types and are not actually packed in memory for the Rust representation.
 
 The recommended approach for handling reading back data from an application sending binary data would be to either write a custom binary deserializer or use [rust-bindgen](https://rust-lang.github.io/rust-bindgen/) to generate a separate set of `#[repr(C)]` objects used only for reading data.
+
+If you are okay with slightly worse mutation and debugging of your structs, there's nothing preventing you from using **basic data types** and packing the bitfields yourself:
+
+```rust
+#[repr(C)]
+enum Foo {
+    Bar = 1,
+    Baz = 2,
+}
+
+#[derive(NewFuzzed, Mutatable)]
+#[repr(C)
+struct MyStruct {
+    typ: Foo,
+    bitfield: u8,
+    data: [u8; 0x10],
+}
+```
+
+This should be legal to `std::mem::transmute`.
