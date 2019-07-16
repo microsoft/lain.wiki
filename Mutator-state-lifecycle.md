@@ -38,3 +38,13 @@ The fuzzer's state machine in **non-Havoc** mode is essentially for doing target
 - BitFlip (single bit)
 - Flip (of more than one bit up to the max number in the given type)
 - Arithmetic
+
+In the inverse case when we *don't* have an existing packet you'll note that there's the following line of code:
+
+```rust
+mutator.begin_new_corpus();
+```
+
+This will reset the internal state of the mutator to be used with a new object.
+
+This area of Lain is probably the least intuitive and is subject to change in the future.
