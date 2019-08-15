@@ -43,6 +43,16 @@ enum Foo {
 
 Currently the only object-specific attribute is `#[lain(serialized_size = N)]`. When applied to a struct or enum this will override the standard `SerializedSize` derive with a constant value, `N`. If an object (or enum variant) is less than this size, the remaining space is filled with null bytes.
 
+Example:
+
+```rust
+#[lain(serialized_size = 4)]
+enum Foo {
+    A(u8), // serializing this variant will result in 3 null bytes being appended after the user-controlled u8
+    B(u8),
+}
+```
+
 # NewFuzzed
 
 Implements the `NewFuzzed` trait for the given struct or enum. For enums this will choose a random variant and initialize it (if it's a non-unit enum type).
