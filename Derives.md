@@ -4,8 +4,6 @@ The following is a full list of all proc macro derives available for usage on en
 - [Mutatable](#Mutatable)
 - [BinarySerialize](#BinarySerialize)
 - [VariableSizeObject](#VariableSizeObject)
-- [PostFuzzerIteration](#PostFuzzerIteration)
-- [FixupChildren](#FixupChildren)
 - FuzzerObject (a generic catchall for all of the above)
 - ToPrimitiveU8
 - ToPrimitiveU16
@@ -401,36 +399,6 @@ impl ::lain::traits::VariableSizeObject for PacketData {
             || <u64>::is_variable_size()
             || <u64>::is_variable_size()
             || <Vec<u8>>::is_variable_size()
-    }
-}
-```
-
-# PostFuzzerIteration
-
-Helper macro for generating an implementation of `PostFuzzerIterationBase` that will call `PostFuzzerIterationBase::on_success` for each field in the struct:
-
-```rust
-impl ::lain::traits::PostFuzzerIteration for PacketData {
-    fn on_success_for_fields(&self) {
-        <UnsafeEnum<PacketType, u32>>::on_success(&self.typ);
-        <u64>::on_success(&self.offset);
-        <u64>::on_success(&self.length);
-        <Vec<u8>>::on_success(&self.data);
-    }
-}
-```
-
-# FixupChildren
-
-Similar to `PostFuzzerIteration`, this is a helper macro for calling `Fixup::fixup` on each of the struct's fields:
-
-```rust
-impl ::lain::traits::FixupChildren for PacketData {
-    fn fixup_children<R: ::lain::rand::Rng>(&mut self, mutator: &mut Mutator<R>) {
-        <UnsafeEnum<PacketType, u32>>::fixup(&mut self.typ, mutator);
-        <u64>::fixup(&mut self.offset, mutator);
-        <u64>::fixup(&mut self.length, mutator);
-        <Vec<u8>>::fixup(&mut self.data, mutator);
     }
 }
 ```
