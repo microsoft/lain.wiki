@@ -12,6 +12,27 @@ The following is a full list of all proc macro derives available for usage on en
 
 The `ToPrimitive*`s generate an implementation of `ToPrimitive` with a simple deref of the struct casted as the appropriate data type. Ensure that your enums have `#[derive(Copy, Clone)]` for this one.
 
+# Attributes
+
+All fuzzer attributes will be meta items of the `lain` attribute. For example: `#[lain(ignore)` where `ignore` is considered a meta item.
+
+## General field attributes
+
+- `bits = N` signals that the given field is a bitfield with the corresponding number of bits. When serializing data, bitfields of the field's type will all be combined into a single field of the appropriate size. e.g. two `u8` fields with `bits = 4` will be combined into a single 8-bit field during serialization. When generating new structs the field's bounds will also be taken into appropriate consideration.
+- `ignore` will use the default field initializer (`Default::default()`) and will not perform mutation on the field. **It will however be serialized**.
+- `min = N` and `max = N specify the field's min/max bounds. When applied to an array this attribute will **forward** the min/max constraints to each of the element's `new_fuzzed` or `mutate` methods. This is useful if you have an array of numbers which all need to be within a certain bound. When applied to a `Vec<T>`, the min/max will be used to determine the min/max length of the vec.
+- `weight_to = "min"|"max"` will skew the RNG towards either the min or max bound.
+- `initializer = "method()" | 0x00 | <other_valid_rust_tokens_as_string>` will use a static initializer for initializing the field.
+- `ignore_chance = N` will give the field N% chance of being ignored. If it's ignored the `Default::default()` method is used, otherwise it's mutated the same as any other field.
+
+## Enum-specific attributes
+
+`weight = N` will weight the given enum variant to the given value. When generating a variant, the algorithm is very similar to the example given in [`rand::distributions::weighted::WeightedIndex`](https://docs.rs/rand/0.7.0/rand/distributions/weighted/struct.WeightedIndex.html), and will perform similar logic.
+
+## Object-specific attributes
+
+Currently the only object-specific attribute is `#[lain(serialized_size = N)]`. When applied to a struct or enum this will override the standard `SerializedSize` derive with a constant value, `N`. If an object (or enum variant) is less than this size, the remaining space is filled with null bytes.
+
 # NewFuzzed
 
 Implements the `NewFuzzed` trait for the given struct or enum. For enums this will choose a random variant and initialize it (if it's a non-unit enum type).
@@ -59,12 +80,6 @@ if mutator.should_fixup() {
 ```
 
 This has a slight chance of ignoring the fixup procedure depending on the mutator mode.
-
-## NewFuzzed Useful attributes
-
-- `#[weight(N)]` will weight the given enum variant to the given value. When generating a variant, the algorithm is very similar to the example given in [`rand::distributions::weighted::WeightedIndex`](https://docs.rs/rand/0.7.0/rand/distributions/weighted/struct.WeightedIndex.html), and will perform similar logic.
-- `#[bitfield(backing_type = "u8", bits = N)]`. Signals that the given field is a bitfield. When generating values, the bitfield bounds will be respected
-- `#[fuzzer()]` with the following possible arguments (not mutually exclusive): `#[fuzzer(ignore = true|false, min = N, max = M, ignore_chance = 99.9)]`. `ignore` will signal to the `Mutatable` and `NewFuzzed` macro to ignore the field. For the latter, `Default::default()` will be used for initialization instead. For min/max, the values are expected to be of the same type as the field. `ignore_chance` will take the given percent chance value to ignore the field. When the chance fails, the field will be randomly mutated.
 
 <details><summary>This macro will emit code similar to the following</summary>
 <p>
@@ -356,10 +371,6 @@ impl ::lain::traits::Mutatable for PacketData {
 
 Note the consistent checks for `should_early_bail_mutation`. In some mutator modes it may be useful to only perform fuzzing of a single field. This allows us to perform bailing out early if we've mutated the desired field already.
 
-## Mutatable Useful Attributes
-
-See [the Useful Attributes section for NewFuzzed](#newfuzzed-useful-attributes).
-
 # BinarySerialize
 
 Generates an implementation of `BinarySerialize` that will serialize the given object to a slice, *as well* as generating an implementation of `SerializedSize`. The coupling is strange, but there was never a scenario encountered where you would want one and not the either, so we opted to couple them together.
@@ -381,11 +392,6 @@ impl ::lain::traits::BinarySerialize for PacketData {
 ```
 
 For bitfields, we would use the `bitfield` variable and push it once the corresponding bitfield has been properly set.
-
-## BinarySerialize Useful Attributes
-
-- `#[byteorder(big|little)]` overrides the byte ordering for the given field. For example, if the parent data structure is serialized as little-endian, specifying `#[bytorder(big)]` on a field will serialize the child field as big-endian.
-- `#[serialized_size(N)]` can be applied to enums to specify their serialized size. This is useful if a variant is smaller than the specified serialized size. In such a scenario the delta bytes would be zeroed.
 
 # VariableSizeObject
 
