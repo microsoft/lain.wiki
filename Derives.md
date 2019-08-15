@@ -29,6 +29,16 @@ All fuzzer attributes will be meta items of the `lain` attribute. For example: `
 
 `weight = N` will weight the given enum variant to the given value. When generating a variant, the algorithm is very similar to the example given in [`rand::distributions::weighted::WeightedIndex`](https://docs.rs/rand/0.7.0/rand/distributions/weighted/struct.WeightedIndex.html), and will perform similar logic.
 
+Example:
+
+```rust
+#[serialize_size(4)]
+enum Foo {
+   A(u8), // 3 null bytes will be added to the end of this data structure when serializing this variant
+   B(u32),
+}
+```
+
 ## Object-specific attributes
 
 Currently the only object-specific attribute is `#[lain(serialized_size = N)]`. When applied to a struct or enum this will override the standard `SerializedSize` derive with a constant value, `N`. If an object (or enum variant) is less than this size, the remaining space is filled with null bytes.
