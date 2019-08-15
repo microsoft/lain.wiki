@@ -32,10 +32,11 @@ All fuzzer attributes will be meta items of the `lain` attribute. For example: `
 Example:
 
 ```rust
-#[serialize_size(4)]
 enum Foo {
-   A(u8), // 3 null bytes will be added to the end of this data structure when serializing this variant
-   B(u32),
+   #[lain(weight = 2)]
+   A, // 50% chance of picking A
+   B, // implied weight of 1, 25% chance for B
+   C, // implied weight of 1, 25% chance for C
 }
 ```
 
@@ -48,7 +49,7 @@ Example:
 ```rust
 #[lain(serialized_size = 4)]
 enum Foo {
-    A(u8), // serializing this variant will result in 3 null bytes being appended after the user-controlled u8
+    A(u8), // 3 null bytes will be added to the end of this data structure when serializing this variant
     B(u8),
 }
 ```
